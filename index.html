@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Etech Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy-deep:#08182e;--navy:#0f2747;--navy-mid:#16335c;--navy-line:#2a4a78;--ink:#eef2f8;--muted:#a9b8cf;--white:#ffffff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--navy-deep);color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;overflow-x:hidden}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;background:linear-gradient(180deg,var(--navy) 0%,var(--navy-deep) 70%);overflow:hidden}
+.app::before{content:"";position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 20% 15%,rgba(70,120,200,.32),transparent 40%),radial-gradient(circle at 80% 60%,rgba(40,80,150,.28),transparent 45%);animation:drift 14s ease-in-out infinite alternate;z-index:0}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-18px,26px) scale(1.08)}}
+.topbar,.view,.footer{position:relative;z-index:1}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(8,24,46,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:14px 16px 10px;border-bottom:1px solid var(--navy-line);display:flex;align-items:flex-start;justify-content:space-between}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:34px;line-height:1;color:var(--white);text-decoration:none;display:block}
+.icons{display:flex;gap:14px;margin-top:8px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;text-decoration:none;transition:transform .2s}
+.icon-btn:hover,.icon-btn:focus-visible{transform:translateY(-2px);outline:2px solid #fff;outline-offset:3px}
+.menu-btn{width:44px;height:44px;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:10px;margin-top:4px}
+.menu-btn span{display:block;height:2px;background:#fff;border-radius:2px}
+.drawer{position:fixed;inset:0;max-width:480px;margin:0 auto;background:rgba(4,12,24,.72);opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
+.drawer.open{opacity:1;pointer-events:auto}
+.panel{position:absolute;top:0;left:0;bottom:0;width:78%;max-width:320px;background:var(--navy);padding:22px 16px;transform:translateX(-100%);transition:transform .35s ease;overflow-y:auto}
+.drawer.open .panel{transform:none}
+.panel h5{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px;font-weight:600}
+.panel a{display:block;padding:10px 12px;border-radius:10px;color:#fff;text-decoration:none}
+.panel a:hover,.panel a.on{background:var(--navy-mid)}
+.view{display:none;padding:18px 16px 30px;animation:fadeUp .5s ease both}
+.view.show{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:14px 6px 6px}
+.laptop{width:200px;height:138px;display:block;margin:0 auto;animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hero h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:40px;line-height:1.05;margin:14px 0 6px;background:linear-gradient(90deg,#fff 0%,#9fc0ee 50%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:200% 0}}
+.hero p{color:var(--muted);margin:0 0 18px}
+.btn{display:inline-block;padding:12px 22px;border-radius:999px;background:#fff;color:var(--navy-deep);font-weight:600;text-decoration:none;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.sec-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;color:#fff;margin:26px 0 10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:block;padding:14px;border-radius:14px;background:rgba(22,51,92,.6);border:1px solid var(--navy-line);color:#fff;text-decoration:none;font-weight:600;font-size:14px;transition:transform .2s,background .2s}
+.tile:hover{transform:translateY(-3px);background:var(--navy-mid)}
+.tile small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}
+.promo{margin-top:6px;overflow:hidden;border-radius:14px;border:1px solid var(--navy-line)}
+.promo-track{display:flex;transition:transform .5s ease;touch-action:pan-y}
+.slide{flex:0 0 100%;padding:14px;background:var(--navy-mid);display:flex;flex-direction:column;gap:10px;min-height:200px;justify-content:center}
+.promo-video,.promo-img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000}
+.s-tag{align-self:flex-start;font-size:12px;padding:4px 10px;border:1px solid #fff;border-radius:999px}
+.promo-dots{display:flex;justify-content:center;gap:8px;padding:10px;background:var(--navy-deep)}
+.promo-dots button{width:9px;height:9px;border-radius:50%;border:none;background:#5d7fb0;padding:0;cursor:pointer}
+.promo-dots button.on{background:#fff}
+.filter-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;margin:2px 0 2px;color:#fff;line-height:1.1}
+.count{color:var(--muted);font-size:13px;margin-bottom:6px}
+.group h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;color:#fff;margin:22px 0 10px;border-bottom:1px solid var(--navy-line);padding-bottom:6px}
+.group h3 .n{font-family:"Inter",sans-serif;font-size:13px;color:var(--muted);font-weight:400}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:420px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:rgba(22,51,92,.55);border:1px solid var(--navy-line);border-radius:14px;padding:14px}
+.cardtop{display:flex;gap:12px;align-items:center}
+.thumb{width:56px;height:40px;flex:0 0 auto}
+.thumb .shell{fill:var(--shell,#1c3d6e)}
+.card h4{margin:0;font-size:15px;color:#fff;line-height:1.3}
+.card small{color:var(--muted);font-size:12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0;font-size:13px}
+dt{color:var(--muted)}
+dd{margin:0;color:#e6edf7}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--navy-line);color:#fff}
+.pill.flagship-gaming{border-color:#fff;background:rgba(255,255,255,.12)}
+.pill.gaming-performance{border-color:#6f9bd6}
+.pill.premium-ultrabook{border-color:#8fb3e6}
+.pill.business-performance{border-color:#5d7fb0}
+.pill.everyday-performance,.pill.entry-level{color:var(--muted)}
+.std{margin:10px 0 0;font-size:12px;color:#dbe5f3}
+.empty{color:var(--muted)}
+.specs{margin:8px 0 0;padding-left:18px;font-size:13px;color:#dbe5f3}
+.specs li{margin:3px 0}
+.ram-filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.ram-filters button{padding:7px 12px;border-radius:999px;border:1px solid var(--navy-line);background:transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.ram-filters button.on{background:#fff;color:var(--navy-deep);border-color:#fff}
+.top-right{display:flex;align-items:center;gap:10px}
+.cart-link{color:#fff;text-decoration:none;font-size:13px;border:1px solid #fff;border-radius:999px;padding:6px 12px;margin-top:4px}
+.buy{display:flex;gap:8px;margin-top:12px}
+.buy button{flex:1;padding:9px 10px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+.btn-buy{background:transparent;color:#fff;border:1px solid #fff;text-decoration:none;display:flex;align-items:center;justify-content:center;flex:1;padding:9px 10px;border-radius:999px;font-size:13px;cursor:pointer}
+.btn-cart,.btn-remove,.btn-plus{background:transparent;color:#fff;border:1px solid #fff}
+.btn-buy.wide{width:100%;flex:none;padding:12px}
+.footer{padding:22px 18px 34px;border-top:1px solid var(--navy-line);text-align:left}
+.footer .store{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:700;color:#fff}
+.footer p{color:var(--muted);margin:6px 0 0;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="laptop-icon" viewBox="0 0 64 44">
+    <rect x="9" y="3" width="46" height="28" rx="2.5" fill="var(--shell,#1c3d6e)" stroke="#d4af5a" stroke-width="1.5"/>
+    <rect x="12" y="6" width="40" height="22" rx="1" fill="#0b2140"/>
+    <path d="M4 33h56l-3 7H7z" fill="#c9d6ea"/>
+    <rect x="18" y="35" width="28" height="2" rx="1" fill="#8ea6c9"/>
+  </symbol>
+</svg>
+<div class="app">
+
+<header class="topbar">
+  <div>
+    <a class="brand" href="#home">Etech Store</a>
+    <div class="icons">
+      <a class="icon-btn" href="https://wa.me/923212425333" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#ffffff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8zm-3.1 4.3c-.2 0-.5 0-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5z"/></svg>
+      </a>
+      <a class="icon-btn" href="tel:+923212425333" aria-label="Call us" title="Call us">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="top-right"><a class="cart-link" href="#cart">Cart <span id="cartCount">0</span></a><button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span><span></span></button></div>
+</header>
+
+<nav class="drawer" id="drawer" aria-label="Menu">
+  <div class="panel">
+    <a href="#home" data-link="home">Home</a>
+    <h5>Laptops</h5>
+    <a href="#all" data-link="all">All laptops</a>
+    <h5>Brands</h5>
+    <a href="#brand-lenovo" data-link="brand-lenovo">Lenovo</a>
+    <a href="#brand-hp" data-link="brand-hp">HP</a>
+    <a href="#brand-asus" data-link="brand-asus">ASUS</a>
+    <a href="#brand-dell" data-link="brand-dell">Dell</a>
+    <a href="#brand-acer" data-link="brand-acer">Acer</a>
+    <h5>Components</h5>
+    <a href="#ram" data-link="ram">RAM</a>
+    <h5>Peripherals</h5>
+    <a href="#mice" data-link="mice">Mice</a>
+    <a href="#keyboards" data-link="keyboards">Keyboards</a>
+  </div>
+</nav>
+
+<main>
+  <section class="view" id="view-home">
+        <section class="promo" id="promo" aria-label="Highlights">
+      <div class="promo-track" id="promoTrack">
+        <article class="slide"><video class="promo-video" poster="media/thumb-omen.jpg" src="media/omen-laptop.mp4" autoplay muted loop playsinline controls></video></article>
+        <article class="slide"><video class="promo-video" src="media/slide-video.mp4" autoplay muted loop playsinline controls></video></article>
+        <article class="slide"><video class="promo-video" poster="media/thumb-rog.jpg" src="media/rog-promo.mp4" autoplay muted loop playsinline controls></video></article>
+      </div>
+      <div class="promo-dots" id="promoDots"></div>
+    </section>
+    <div class="hero">
+      <h1>Brand new laptops, factory sealed</h1>
+      <p>Gaming, business and everyday models from Lenovo, HP, ASUS, Dell and Acer.</p>
+      <a class="btn" href="#all">Browse all laptops</a>
+    </div>
+
+    <h2 class="sec-title">Shop by brand</h2>
+    <div class="tiles">
+      <a class="tile" href="#brand-lenovo">Lenovo</a>
+      <a class="tile" href="#brand-hp">HP</a>
+      <a class="tile" href="#brand-asus">ASUS</a>
+      <a class="tile" href="#brand-dell">Dell</a>
+      <a class="tile" href="#brand-acer">Acer</a>
+      <a class="tile" href="#all">All brands<small>Every model</small></a>
+    </div>
+
+    <h2 class="sec-title">Shop by performance</h2>
+    <div class="tiles">
+      <a class="tile" href="#perf-flagship-gaming">Flagship Gaming</a>
+      <a class="tile" href="#perf-gaming-performance">Gaming Performance</a>
+      <a class="tile" href="#perf-premium-ultrabook">Premium Ultrabook</a>
+      <a class="tile" href="#perf-business-performance">Business Performance</a>
+      <a class="tile" href="#perf-everyday-performance">Everyday Performance</a>
+      <a class="tile" href="#perf-entry-level">Entry Level</a>
+    </div>
+
+  </section>
+
+  <section class="view" id="view-laptops">
+    <h2 class="filter-title" id="filterTitle">All laptops</h2>
+    <p class="count" id="filterCount"></p>
+    <div id="list"></div>
+  </section>
+  <section class="view" id="view-peripherals">
+    <h2 class="filter-title" id="periphTitle"></h2>
+    <p class="count" id="periphCount"></p>
+    <div class="ram-filters" id="periphFilters">
+      <button data-f="all" class="on">All</button><button data-f="Gaming">Gaming</button><button data-f="Office">Office</button><button data-f="Business / Productivity">Business</button>
+    </div>
+    <div id="periphList"></div>
+    <p class="empty" style="margin-top:18px;font-size:12px">Specifications can differ by regional SKU, product revision, switch type and included receiver. Confirm the exact model number and warranty with the supplier before purchase or listing.</p>
+  </section>
+  <section class="view" id="view-ram">
+    <video class="promo-video" src="media/ram-corsair.mp4" autoplay muted loop playsinline controls style="margin-bottom:14px"></video>
+    <h2 class="filter-title">RAM</h2>
+    <p class="count" id="ramCount"></p>
+    <div class="ram-filters" id="ramFilters">
+      <button data-f="all" class="on">All</button><button data-f="Standard / Value">Standard / Value</button><button data-f="Gaming / Performance">Gaming / Performance</button><button data-f="Enthusiast / High-end">Enthusiast / High-end</button>
+    </div>
+    <div id="ramList"></div>
+  </section>
+  <section class="view" id="view-cart">
+    <h2 class="filter-title">Cart</h2>
+    <p class="count" id="cartSummary"></p>
+    <div id="cartList"></div>
+    <div id="cartActions" style="margin-top:14px"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="store">Etech Store</div>
+  <p>Need any other help? Message us anytime on WhatsApp or call us. Our service staff is friendly, patient, and ready to guide you in choosing the right laptop.</p>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var LABEL = {
+    'flagship-gaming': 'Flagship Gaming',
+    'gaming-performance': 'Gaming Performance',
+    'premium-ultrabook': 'Premium Ultrabook',
+    'business-performance': 'Business Performance',
+    'everyday-performance': 'Everyday Performance',
+    'entry-level': 'Entry Level'
+  };
+  var BRANDS = ['Lenovo', 'HP', 'ASUS', 'Dell', 'Acer'];
+  // brand, name, sub, processor, ram, storage, display, graphics, tier, os, colour, colour hex
+  var MODELS = [
+    ['Lenovo','Legion Pro 5 16IAX10','','Intel Core Ultra 7 255HX','32GB DDR5','1TB SSD','16" OLED 2560x1600','NVIDIA RTX 5070 8GB','flagship-gaming','DOS','Eclipse Black','#1d1f24'],
+    ['Lenovo','Legion 5 15IRX10','14700HX','Intel Core i7-14700HX','16GB DDR5','1TB SSD','15.1" WQXGA OLED','NVIDIA RTX 5060 8GB','gaming-performance','Windows 11 Home','Eclipse Black','#1d1f24'],
+    ['Lenovo','Legion 5','OLED 165Hz','Intel Core i7-14700HX','16GB','1TB SSD','15.1" OLED 165Hz','NVIDIA RTX 5050 8GB','gaming-performance','none','','#1c3d6e'],
+    ['Lenovo','Legion 5 15AHP10','83M00059LK','AMD Ryzen 7 260','16GB DDR5','512GB SSD','15.1" WQXGA OLED 165Hz','NVIDIA RTX 5050 8GB','gaming-performance','Windows 11 Home','Eclipse Black','#1d1f24'],
+    ['Lenovo','LOQ 15AHP10','','AMD Ryzen 7 250','16GB','512GB SSD','15.6" FHD backlit','NVIDIA RTX 5060 8GB','gaming-performance','none','','#1c3d6e'],
+    ['Lenovo','ThinkBook 14 G8 IAL','Arctic Grey','Intel Core Ultra 5 225U','16GB DDR5','512GB SSD','14" WUXGA IPS','Intel Integrated','business-performance','DOS','Arctic Grey','#9aa3ad'],
+    ['Lenovo','ThinkBook 14 G8 IAL','Arctic Grey','Intel Core Ultra 7 255H','16GB DDR5','512GB SSD','14" WUXGA IPS','Intel Integrated','business-performance','DOS','Arctic Grey','#9aa3ad'],
+    ['Lenovo','V15 G5 IRL','Business Black','Intel Core i5-13420H','16GB DDR5','512GB SSD','15.6" FHD TN','Intel UHD','business-performance','DOS','Business Black','#1d1f24'],
+    ['Lenovo','IdeaPad Slim 3 15IRH10','','Intel Core i5-13420H','8GB DDR5','512GB SSD','15.3" WUXGA IPS','Intel Integrated','everyday-performance','DOS','Luna Grey','#8c939c'],
+    ['Lenovo','ThinkBook 16 G9 IPL','Arctic Grey','Intel Core Ultra 5 325','16GB DDR5','512GB SSD','16" WUXGA','Intel Integrated','business-performance','DOS','Arctic Grey','#9aa3ad'],
+    ['Lenovo','ThinkBook 16 G9 IPL','Arctic Grey','Intel Core Ultra 7 355','16GB DDR5','512GB SSD','16" WUXGA','Intel Integrated','business-performance','DOS','Arctic Grey','#9aa3ad'],
+    ['Lenovo','ThinkBook 16 G8 IAL','Arctic Grey','Intel Core Ultra 9 185H','16GB DDR5','512GB SSD','16" WUXGA IPS','Intel Integrated','business-performance','FreeDOS','Arctic Grey','#9aa3ad'],
+    ['Lenovo','ThinkBook 16 G8 IAL','Arctic Grey','Intel Core Ultra 5 225U','16GB DDR5','512GB SSD','16" WUXGA IPS','Intel Integrated','business-performance','DOS','Arctic Grey','#9aa3ad'],
+    ['Lenovo','ThinkBook 16 G8 IAL','21SK0030GQ','Intel Core Ultra 7 255H','16GB DDR5','512GB SSD','16" WUXGA','Intel Integrated','business-performance','FreeDOS','Arctic Grey','#9aa3ad'],
+    ['Lenovo','LOQ 15IRX9','','Intel Core i7-13650HX','16GB DDR5','512GB SSD','15.6" FHD IPS 144Hz','NVIDIA RTX 4050 6GB','gaming-performance','DOS','Luna Grey','#8c939c'],
+    ['Lenovo','Legion 5 15IRX10','13650HX','Intel Core i7-13650HX','16GB','1TB SSD','15.3" WUXGA','NVIDIA RTX 5050 8GB','gaming-performance','none','Eclipse Black','#1d1f24'],
+    ['Lenovo','Legion 5 15IRX10','13650HX','Intel Core i7-13650HX','16GB','1TB SSD','15.3" WUXGA','NVIDIA RTX 5060 8GB','gaming-performance','none','Eclipse Black','#1d1f24'],
+    ['Lenovo','LOQ 15IRX10','','Intel Core i7-14700HX','16GB DDR5','1TB SSD','15.6" FHD IPS 144Hz','NVIDIA RTX 5060 8GB','gaming-performance','Windows 11 Home SL','Luna Grey','#8c939c'],
+    ['Lenovo','LOQ 15IAX9','','Intel Core i5-13450HX','16GB DDR5','512GB SSD','15.6" FHD IPS 144Hz','NVIDIA RTX 4050 6GB','gaming-performance','DOS','Luna Grey','#8c939c'],
+    ['Lenovo','Legion 5','','Intel Core Ultra 7 255HX','16GB DDR5','1TB SSD','15.1" WQXGA OLED 165Hz','NVIDIA RTX 5060 8GB','gaming-performance','Windows 11','Luna Grey','#8c939c'],
+    ['Lenovo','IdeaPad Slim 3','Ryzen','AMD Ryzen 5 7520U','8GB DDR5','512GB SSD','15.6" FHD touch','AMD Radeon','everyday-performance','Windows 11 Home','Arctic Grey','#9aa3ad'],
+    ['Lenovo','IdeaPad Slim 3 15','','Intel Core i7-13620H','16GB','1TB SSD','15.3" FHD','Intel UHD','everyday-performance','none','Cosmic Blue','#3b6ea5'],
+    ['Lenovo','LOQ Essential 15IRX11','','Intel Core i5-13450HX','16GB DDR5','512GB SSD','15.6" FHD IPS 144Hz','NVIDIA RTX 5050 8GB GDDR7','gaming-performance','none','Luna Grey','#8c939c'],
+    ['Lenovo','LOQ Essential 15ARP11','','AMD Ryzen 7 170','16GB DDR5','512GB SSD','15.6" FHD 144Hz','NVIDIA RTX 5050 8GB GDDR7','gaming-performance','Windows 11 Home','','#1c3d6e'],
+    ['Lenovo','Yoga 7 2-in-1 16ILL10','','Intel Core Ultra 7 256V','16GB','512GB SSD','16" WUXGA touch','Intel Integrated','premium-ultrabook','Windows 11 Home','Luna Grey','#8c939c'],
+    ['HP','OmniBook X Flip 14','KB0023DX','Intel Core Ultra 7 355','16GB DDR5','1TB SSD','14" 2K OLED touch, 2-in-1','Intel Graphics','premium-ultrabook','Windows 11 Home','','#1c3d6e'],
+    ['HP','OmniBook X Flip NGAI','14-FM0013DX','Intel Core Ultra 5 226V','16GB LPDDR5x','512GB SSD','14" 2K touch','Intel Graphics','premium-ultrabook','Windows 11 Home','Atmospheric Blue','#5a8fd0'],
+    ['HP','ProBook 4 G1i','16-inch','Intel Core Ultra 7 255U','24GB DDR5','512GB SSD','16" WUXGA, backlit','Intel UHD','business-performance','FreeDOS','','#1c3d6e'],
+    ['HP','ProBook 4 G1i','16-inch','Intel Core Ultra 7 255H','16GB','512GB SSD','16" WUXGA, backlit','Intel Integrated','business-performance','FreeDOS','','#1c3d6e'],
+    ['HP','ProBook 4 G1iR 16"','C69DBAT#UUF','Intel Core 7 150U','8GB DDR5-5600','512GB SSD','16" WUXGA IPS, backlit','Intel Integrated','business-performance','DOS','Pike Silver','#c3c8cf'],
+    ['HP','ProBook 450 G10','Fingerprint reader','Intel Core i3-1315U','8GB','512GB SSD','15.6" FHD IPS touch','Intel Integrated','business-performance','DOS','Pike Silver','#c3c8cf'],
+    ['HP','ProBook 460 G11','','Intel Core Ultra 7 155U','16GB','512GB SSD','16" WUXGA IPS','Intel Integrated','business-performance','none','Pike Silver','#c3c8cf'],
+    ['HP','15-FD1310TU','','Intel Core Ultra 7 155H','8GB DDR5','512GB SSD','15.6" FHD IPS backlit','Intel Arc','everyday-performance','none','','#1c3d6e'],
+    ['HP','15-FD1311TU','','Intel Core Ultra 5 125H','8GB DDR5','512GB SSD','15.6" FHD backlit','Intel Arc','everyday-performance','FreeDOS','Natural Silver','#c3c8cf'],
+    ['HP','15-FD1093NX','','Intel Core Ultra 5 125H','16GB DDR5','512GB SSD','15.6" FHD','Intel Integrated','everyday-performance','DOS','','#1c3d6e'],
+    ['HP','15-FD0154WM','','Intel Core Ultra 5 125H','8GB DDR5','512GB SSD','15.6" FHD touch','Intel Integrated','everyday-performance','Windows 11 Home','Natural Silver','#c3c8cf'],
+    ['HP','15-FD1134NIA','','Intel Core 3-100U','8GB DDR4','512GB SSD','15.6" FHD backlit','Intel Integrated','entry-level','DOS','Natural Silver','#c3c8cf'],
+    ['HP','15-FD1052NX','','Intel Core 5-120U','8GB DDR4','512GB SSD','15.6" FHD','Intel Integrated','entry-level','DOS','Natural Silver','#c3c8cf'],
+    ['HP','15-FD2102TU','','Intel Core Ultra 7 255U','8GB','512GB SSD','15.6" FHD backlit','Intel Integrated','everyday-performance','none','','#1c3d6e'],
+    ['HP','15-FD2043NIA','AI laptop','Intel Core Ultra 7 255U','8GB DDR5','512GB SSD','15.6" FHD LED','Intel Integrated','everyday-performance','FreeDOS','Silver','#c3c8cf'],
+    ['HP','15-FD2050WM','','Intel Core Ultra 5 225U','8GB','512GB SSD','15.6" FHD touch','Intel Integrated','everyday-performance','Windows 11 Home','Natural Silver','#c3c8cf'],
+    ['HP','15-FD2104TU','D2MG6PA','Intel Core Ultra 5 225U','8GB DDR5','512GB SSD','15.6" FHD backlit','Intel Graphics','everyday-performance','none','Natural Silver','#c3c8cf'],
+    ['HP','15-FC0047NIA','','AMD Ryzen 7 7730U','8GB DDR4','512GB SSD','15.6" FHD','AMD Radeon','everyday-performance','DOS','Natural Silver','#c3c8cf'],
+    ['HP','15-FC0047NIA','16GB configuration','AMD Ryzen 7 7730U','16GB DDR4','512GB SSD','15.6" FHD','AMD Radeon','everyday-performance','DOS','Natural Silver','#c3c8cf'],
+    ['HP','15-FC0025WM','','AMD Ryzen 5 7520U','8GB LPDDR5','1TB SSD','15.6" FHD IPS touch','AMD Radeon','entry-level','Windows 11 Home','Natural Silver','#c3c8cf'],
+    ['HP','OmniBook 3','16-bu0305dx','Intel Core Ultra 5 225U','8GB DDR5','512GB SSD','16" 2K WUXGA IPS touch, 300 nits','Intel Integrated','everyday-performance','Windows 11','','#1c3d6e'],
+    ['HP','255 R G10','','AMD Ryzen 5 7535U','16GB DDR5','512GB SSD','15.6" FHD','AMD Radeon 660M','business-performance','FreeDOS','Dark Ash Silver','#6b7178'],
+    ['HP','250 R G10','','Intel Core 5-120U','16GB DDR4','512GB SSD','15.6" FHD IPS','Intel Integrated','business-performance','FreeDOS','Turbo Silver','#c3c8cf'],
+    ['HP','Victus 15 FA2082WM','','Intel Core i5-13420H','16GB DDR4','512GB SSD','15.6" FHD IPS 144Hz','NVIDIA RTX 4050 6GB','gaming-performance','Windows 11 Home','','#1c3d6e'],
+    ['HP','Victus 15 fa1048nia','','Intel Core i7-13620H','16GB DDR4','512GB SSD','15.6" FHD IPS 144Hz','NVIDIA RTX 3050 6GB','gaming-performance','FreeDOS','Mica Silver','#c3c8cf'],
+    ['HP','Victus 15 FA2787NR','','Intel Core i7-13620H','16GB DDR4','512GB SSD','15.6" FHD 144Hz','NVIDIA RTX 5060 8GB','gaming-performance','Windows 11','','#1c3d6e'],
+    ['HP','OMEN 16','AM2013DX','Intel Core Ultra 7 356H','16GB DDR5','512GB SSD','16.1" 2K IPS 165Hz','NVIDIA RTX 5060 8GB','gaming-performance','Windows 11','Shadow Black','#1d1f24'],
+    ['HP','OMEN 16','am0361TX','Intel Core Ultra 7 255H','16GB DDR5','1TB SSD','16" FHD IPS 144Hz','NVIDIA RTX 5060 8GB GDDR7','gaming-performance','Windows 11','Shadow Black','#1d1f24'],
+    ['HP','OMEN 16','AP0167AX','AMD Ryzen 9 8940HX','16GB DDR5','512GB SSD','16" 2K IPS 144Hz','NVIDIA RTX 5060 8GB GDDR7','gaming-performance','FreeDOS','Shadow Black','#1d1f24'],
+    ['HP','OMEN HyperX 15','GA0070WM','Intel Core Ultra 7 255H','16GB DDR5','1TB SSD','15.3" 2K IPS 165Hz','NVIDIA RTX 5060 8GB','gaming-performance','Windows 11','Iridescent Black','#1d1f24'],
+    ['HP','HyperX OMEN 15','GA0003Dx','Intel Core Ultra 7 255H','12GB DDR5','512GB SSD','15.3" WUXGA IPS 165Hz','NVIDIA RTX 5050 8GB','gaming-performance','Windows 11','','#1c3d6e'],
+    ['ASUS','ROG Strix G16','G614FM-WS94','AMD Ryzen 9 9955HX','16GB DDR5','1TB SSD','16" WUXGA IPS','NVIDIA RTX 5060 8GB GDDR7','gaming-performance','Windows 11 Home','Eclipse Gray','#6e737b'],
+    ['ASUS','VivoBook 15','X1504VA-BQ4852','Intel Core 7 150U','8GB DDR4','512GB SSD','15.6" FHD','Intel Integrated','everyday-performance','none','Cool Silver','#c3c8cf'],
+    ['ASUS','VivoBook 15','X1504VA-BQ4172','Intel Core 5 120U','8GB DDR5','512GB SSD','15.6" FHD','Intel Integrated','entry-level','none','Cool Silver','#c3c8cf'],
+    ['ASUS','VivoBook 14','X1404VAP','Intel Core 5 120U','8GB DDR4','256GB SSD','14" FHD','Intel Integrated','entry-level','Windows 11 Home S','Quiet Blue','#3f6fb0'],
+    ['ASUS','ExpertBook P1503CVA','','Intel Core 7 240H','16GB DDR5','512GB SSD','15.6" FHD anti-glare','Intel Graphics','business-performance','DOS','Misty Grey','#a7adb5'],
+    ['ASUS','ExpertBook B1503CVA','','Intel Core 7 150U','16GB DDR5','512GB SSD','15.6" FHD','Intel Integrated','business-performance','DOS','','#1c3d6e'],
+    ['ASUS','VivoBook 15','X1504VA Windows 11','Intel Core 7 150U','8GB DDR4','512GB SSD','15.6" FHD','Intel Integrated','everyday-performance','Windows 11 Home','Cool Silver','#c3c8cf'],
+    ['ASUS','VivoBook 15','X1504VA Windows 11','Intel Core 5 120U','8GB DDR5','512GB SSD','15.6" FHD','Intel Integrated','entry-level','Windows 11 Home','Cool Silver','#c3c8cf'],
+    ['Dell','Pro Essential 15','PV15250','Intel Core i5-1334U','8GB DDR5','512GB SSD','15.6" FHD','Intel UHD','business-performance','DOS','Carbon Black','#2a2b30'],
+    ['Dell','XPS 13','DX13260','Intel Core 5-320','8GB LPDDR5X','512GB SSD','13.4" touch','Intel Integrated','premium-ultrabook','Windows 11 Home','Sky Blue','#8fc1e6'],
+    ['Dell','Pro 15 Essential','PV15250','Intel Core 3-100U','8GB DDR5','512GB SSD','15.6" FHD','Intel Integrated','entry-level','DOS','Black','#1d1f24'],
+    ['Dell','Dell 15 DC15250','Touchscreen','Intel Core i5-1334U','8GB DDR4','512GB SSD','15.6" FHD touch','Intel UHD','everyday-performance','Windows 11 Home S','Carbon Black','#2a2b30'],
+    ['Acer','Predator Helios Neo 16 AI','PHN16-73-94ZR','Intel Core Ultra 9 275HX','16GB DDR5','1TB SSD','16" WQXGA IPS 240Hz','NVIDIA RTX 5070 8GB','flagship-gaming','DOS','Black','#1d1f24'],
+    ['Acer','Predator Helios Neo 16 AI','PHN16-73-97BP','Intel Core Ultra 9 275HX','16GB DDR5 6400MHz','1TB SSD','16" WQXGA IPS 180Hz','NVIDIA RTX 5060 8GB','gaming-performance','DOS','Black','#1d1f24']
+  ];
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function card(m) {
+    var items = [];
+    if (m[9] && m[9] !== 'none') items.push(m[9]);
+    items.push('Charger included');
+    if (m[10]) items.push(m[10]);
+    return '<article class="card">' +
+      '<div class="cardtop"><svg class="thumb" viewBox="0 0 64 44" aria-hidden="true" style="--shell:' + esc(m[11]) + '"><use href="#laptop-icon"></use></svg>' +
+      '<div><h4>' + esc(m[1]) + '</h4>' + (m[2] ? '<small>' + esc(m[2]) + '</small>' : '') + '</div></div>' +
+      '<dl><dt>Processor</dt><dd>' + esc(m[3]) + '</dd><dt>RAM</dt><dd>' + esc(m[4]) + '</dd><dt>Storage</dt><dd>' + esc(m[5]) + '</dd><dt>Display</dt><dd>' + esc(m[6]) + '</dd><dt>Graphics</dt><dd>' + esc(m[7]) + '</dd></dl>' +
+      '<span class="pill ' + m[8] + '">' + LABEL[m[8]] + '</span>' +
+      '<p class="std">Standard configuration: ' + esc(items.join(' · ')) + '</p>' + btns('L' + MODELS.indexOf(m), m[1] + (m[2] ? ' ' + m[2] : ''), [m[3], m[4], m[5], m[6], m[7]].concat(items).join(' · ')) + '</article>';
+  }
+  function parse(h) {
+    if (!h || h === 'home') return { view: 'home' };
+    if (h === 'cart') return { view: 'cart' };
+    if (h === 'ram') return { view: 'ram' };
+    if (h === 'mice' || h === 'keyboards') return { view: 'peripherals', kind: h };
+    if (h === 'all') return { view: 'laptops', f: { type: 'all' }, title: 'All laptops' };
+    if (h.indexOf('brand-') === 0) {
+      var b = h.slice(6);
+      for (var i = 0; i < BRANDS.length; i++) {
+        if (BRANDS[i].toLowerCase() === b) return { view: 'laptops', f: { type: 'brand', value: BRANDS[i] }, title: BRANDS[i] + ' laptops' };
+      }
+    }
+    if (h.indexOf('perf-') === 0) {
+      var t = h.slice(5);
+      if (LABEL[t]) return { view: 'laptops', f: { type: 'perf', value: t }, title: LABEL[t] };
+    }
+    return { view: 'home' };
+  }
+  function renderLaptops(r) {
+    var list = MODELS.filter(function (m) {
+      if (r.f.type === 'all') return true;
+      if (r.f.type === 'brand') return m[0] === r.f.value;
+      return m[8] === r.f.value;
+    });
+    document.getElementById('filterTitle').textContent = r.title;
+    document.getElementById('filterCount').textContent = list.length + ' models';
+    var html = '';
+    var groups = r.f.type === 'brand' ? [r.f.value] : BRANDS;
+    groups.forEach(function (b) {
+      var items = list.filter(function (m) { return m[0] === b; });
+      if (!items.length) return;
+      html += '<section class="group"><h3>' + b + ' <span class="n">' + items.length + '</span></h3><div class="grid">' + items.map(card).join('') + '</div></section>';
+    });
+    document.getElementById('list').innerHTML = html || '<p class="empty">No models in this section yet.</p>';
+  }
+  var PERIPH = {
+    mice: [
+      ['Gaming', 'Logitech G102 LIGHTSYNC — Wired USB | Optical sensor | 200–8,000 DPI | 6 programmable buttons | LIGHTSYNC RGB | Approx. 85 g.'],
+      ['Gaming', 'Logitech G402 Hyperion Fury — Wired USB | Fusion Engine hybrid sensor | Up to 4,000 DPI | 8 programmable buttons | Approx. 108 g.'],
+      ['Gaming', 'Logitech G403 HERO — Wired USB | HERO 25K sensor (up to 25,600 DPI) | 6 programmable buttons | LIGHTSYNC RGB | Approx. 87 g.'],
+      ['Gaming', 'Logitech G502 HERO — Wired USB | HERO sensor (up to 25,600 DPI) | 11 programmable buttons | LIGHTSYNC RGB | 121 g | Adjustable weights.'],
+      ['Gaming', 'Logitech G305 LIGHTSPEED — 2.4 GHz wireless | HERO sensor (200–12,000 DPI) | 6 programmable buttons | Up to 250-hour battery life | Approx. 99 g with AA battery.'],
+      ['Gaming', 'Logitech G502 X — Wired USB | HERO 25K sensor (up to 25,600 DPI) | 11 buttons / 13 controls | LIGHTFORCE hybrid switches | Approx. 89 g | No RGB.'],
+      ['Gaming', 'Redragon M601 Centrophorus — Wired USB | Optical sensor | Up to 3,200 DPI | 6 buttons | Lighting and details vary by revision.'],
+      ['Gaming', 'Redragon M602 Griffin — Wired USB | Optical sensor | Up to 7,200 DPI on some versions | 7 buttons | RGB on supported variants.'],
+      ['Gaming', 'Redragon M606 Nothosaur — Wired USB | Optical sensor | Up to 3,600 DPI on published variants | 6 buttons | LED lighting.'],
+      ['Gaming', 'Redragon M609 Phaser — Wired USB | Optical sensor | Up to 3,200 DPI on published variants | 6 buttons | LED lighting.'],
+      ['Gaming', 'Redragon M711 Cobra — Wired USB | Optical sensor | Up to 10,000 DPI (revision dependent) | 7 programmable buttons | RGB lighting.'],
+      ['Gaming', 'Redragon M808 Storm — Wired USB | Optical sensor | Up to 12,400 DPI (variant dependent) | 7 programmable buttons | RGB | Approx. 85 g.'],
+      ['Gaming', 'Redragon M913 Impact Elite — 2.4 GHz wireless + wired USB | Up to 16,000 DPI (variant dependent) | 16 programmable buttons | RGB lighting.'],
+      ['Office', 'Logitech M170 — 2.4 GHz wireless USB receiver | 1,000 DPI optical sensor | 3 buttons | AA battery | Compact design.'],
+      ['Office', 'Logitech M185 — 2.4 GHz wireless USB receiver | 1,000 DPI optical sensor | 3 buttons | Up to 12-month battery life | Compact design.'],
+      ['Office', 'Logitech M190 — 2.4 GHz wireless USB receiver | 1,000 DPI optical sensor | 3 buttons | Up to 18-month battery life | Full-size shape.'],
+      ['Office', 'Logitech M221 Silent — 2.4 GHz wireless USB receiver | 1,000 DPI optical sensor | 3 buttons | SilentTouch clicks | Up to 18-month battery life.'],
+      ['Office', 'Logitech M331 Silent Plus — 2.4 GHz wireless USB receiver | 1,000 DPI optical sensor | 3 buttons | SilentTouch technology | Up to 24-month battery life.'],
+      ['Office', 'Logitech Pebble M350 — Bluetooth LE + 2.4 GHz USB receiver | 1,000 DPI optical sensor | 3 buttons | Slim portable design | Quiet clicks.'],
+      ['Business / Productivity', 'Logitech Signature M650 — Bluetooth LE + Logi Bolt receiver (SKU dependent) | 400–4,000 DPI | 5 buttons | SmartWheel | SilentTouch clicks | Standard and Large sizes.'],
+      ['Business / Productivity', 'Logitech M720 Triathlon — Bluetooth + 2.4 GHz Unifying receiver | 1,000 DPI | 8 buttons | Easy-Switch for up to 3 devices | Hyper-fast scroll | Up to 24-month battery life.']
+    ],
+    keyboards: [
+      ['Gaming', 'Logitech G213 Prodigy — Wired USB | Full-size layout | Membrane / Mech-Dome keys | 5-zone LIGHTSYNC RGB | Dedicated media controls.'],
+      ['Gaming', 'Logitech G413 SE — Wired USB | Full-size layout | Tactile mechanical switches | White LED backlight | Aluminium-magnesium top case.'],
+      ['Gaming', 'Logitech G512 Carbon — Wired USB | Full-size layout | GX mechanical switches (SKU dependent) | Per-key LIGHTSYNC RGB | Aluminium alloy top case.'],
+      ['Gaming', 'Logitech G515 TKL — Wired or LIGHTSPEED wireless versions | TKL layout | Low-profile mechanical switches | Per-key RGB on supported model.'],
+      ['Gaming', 'Redragon K552 Kumara — Wired USB | TKL / 87 keys | Mechanical switches (Red/Blue variants) | Rainbow or RGB backlight depending on revision.'],
+      ['Gaming', 'Redragon K617 Fizz — Wired USB-C | 60% / 61 keys | Mechanical switches | RGB backlight | Compact layout.'],
+      ['Gaming', 'Redragon K630 Dragonborn — Wired USB-C | 60% / 61 keys | Mechanical switches | RGB backlight | Compact layout.'],
+      ['Gaming', 'Redragon K580 Vata — Wired USB | Full-size / 104 keys | Mechanical switches | RGB backlight | Dedicated media keys and volume roller.'],
+      ['Gaming', 'Redragon K556 Devarajas — Wired USB | Full-size / 104 keys | Mechanical switches | RGB backlight | Aluminium top; hot-swap support depends on revision.'],
+      ['Office', 'Logitech K120 — Wired USB | Full-size / 104-key US layout | Membrane keys | Spill-resistant design | Plug-and-play.'],
+      ['Office', 'Logitech K270 — 2.4 GHz wireless USB receiver | Full-size layout | Membrane keys | Numeric keypad | Dedicated media keys.'],
+      ['Office', 'Logitech K380 — Bluetooth | Compact layout (typically 79 keys, layout dependent) | Low-profile scissor keys | Switch between up to 3 devices.'],
+      ['Office', 'Logitech K400 Plus — 2.4 GHz wireless USB receiver | Compact layout | Membrane keys | Integrated touchpad | Designed for PC / TV use.'],
+      ['Business / Productivity', 'Logitech K580 Slim Multi-Device — Bluetooth + 2.4 GHz USB receiver | Compact full-size layout | Low-profile scissor keys | Switch between 2 devices | Quiet typing.'],
+      ['Business / Productivity', 'Logitech MK270 Combo — 2.4 GHz wireless USB receiver | Full-size membrane keyboard + optical mouse | Numeric keypad | Media hotkeys.'],
+      ['Business / Productivity', 'Logitech MK235 Combo — 2.4 GHz wireless USB receiver | Full-size membrane keyboard + optical mouse | Spill-resistant keyboard | Durable everyday combo.'],
+      ['Business / Productivity', 'Logitech MK345 Combo — 2.4 GHz wireless USB receiver | Full-size keyboard + wireless mouse | Palm rest | Contoured mouse.'],
+      ['Business / Productivity', 'Logitech MK120 Combo — Wired USB | Full-size membrane keyboard + optical mouse | Plug-and-play desktop combo.']
+    ]
+  };
+  var RAM = [
+    ['Kingston','Standard / Value','ValueRAM DDR4 / DDR5','JEDEC-standard desktop UDIMM and laptop SO-DIMM modules. Common capacities 8GB, 16GB, 32GB. Not a gaming RGB family.'],
+    ['Kingston','Gaming / Performance','FURY Beast DDR4','DDR4 UDIMM, common kits 2666–3600 MT/s, selected faster kits. RGB and non-RGB.'],
+    ['Kingston','Gaming / Performance','FURY Beast DDR5','DDR5 UDIMM, mainstream and performance kits commonly 4800–6800+ MT/s. XMP or EXPO. RGB and non-RGB.'],
+    ['Kingston','Gaming / Performance','FURY Impact DDR4 / DDR5','Laptop SO-DIMM performance memory. Speed is limited by the laptop platform.'],
+    ['Kingston','Enthusiast / High-end','FURY Renegade DDR4','High-performance DDR4 kits, selected models around 3600–5333 MT/s.'],
+    ['Kingston','Enthusiast / High-end','FURY Renegade DDR5 / RGB','High-performance DDR5 kits, including 6000–8000+ MT/s bins. XMP or EXPO. RGB and non-RGB.'],
+    ['Kingston','Enthusiast / High-end','FURY Renegade Pro DDR5','Workstation ECC Registered DDR5. Only for supported workstation or server platforms.'],
+    ['Kingston','Enthusiast / High-end','Server Premier DDR4 / DDR5','ECC server memory, registered and unbuffered variants by platform.'],
+    ['Corsair','Gaming / Performance','Vengeance LPX DDR4','Low-profile DDR4 UDIMM, common 2666–3600 MT/s kits. Non-RGB.'],
+    ['Corsair','Gaming / Performance','Vengeance DDR4','DDR4 desktop family, standard and performance speeds, often 3000–3600 MT/s.'],
+    ['Corsair','Gaming / Performance','Vengeance DDR5','DDR5 desktop family, common 5200–6400+ MT/s options.'],
+    ['Corsair','Gaming / Performance','Vengeance RGB / RGB RS DDR4','RGB DDR4 family, commonly 3200–3600 MT/s kits.'],
+    ['Corsair','Gaming / Performance','Vengeance RGB DDR5','RGB DDR5 family, common 5600–7200+ MT/s ranges.'],
+    ['Corsair','Enthusiast / High-end','Dominator Platinum RGB DDR4','Premium DDR4 family with performance kits and selected high-speed bins.'],
+    ['Corsair','Enthusiast / High-end','Dominator Platinum RGB DDR5','Premium DDR5 family, from mainstream high-performance to enthusiast speed bins.'],
+    ['Corsair','Enthusiast / High-end','Dominator Titanium DDR5','Premium DDR5 with high-speed kits and customizable top bars.'],
+    ['Corsair','Enthusiast / High-end','Vengeance SO-DIMM DDR4 / DDR5','Laptop memory kits. Match laptop generation, capacity and speed support.'],
+    ['Corsair','Enthusiast / High-end','WS DDR5 RDIMM','Workstation and server registered memory. Not consumer desktop RAM.'],
+    ['G.SKILL','Gaming / Performance','Ripjaws V DDR4','DDR4 desktop family, popular 3000–3600 MT/s kits.'],
+    ['G.SKILL','Gaming / Performance','Ripjaws S5 DDR5','Low-profile DDR5 desktop memory, commonly 5200–6400+ MT/s.'],
+    ['G.SKILL','Gaming / Performance','Flare X5 DDR5','AMD-oriented DDR5 family with EXPO kits, popular 5600–6000+ MT/s.'],
+    ['G.SKILL','Gaming / Performance','Ripjaws M5 RGB DDR5','RGB DDR5 family with several performance speeds.'],
+    ['G.SKILL','Enthusiast / High-end','Trident Z RGB / Trident Z Neo DDR4','Enthusiast DDR4, common 3200–3600 MT/s kits and selected 4000+ MT/s bins.'],
+    ['G.SKILL','Enthusiast / High-end','Trident Z Royal / Royal Elite DDR4','Premium DDR4 RGB family, selected high-speed kits.'],
+    ['G.SKILL','Enthusiast / High-end','Trident Z5 RGB DDR5','Enthusiast DDR5, popular 6000/6400 kits plus 7200/8000+ MT/s bins.'],
+    ['G.SKILL','Enthusiast / High-end','Trident Z5 Neo / Neo RGB DDR5','AMD EXPO enthusiast family, popular 6000 MT/s kits.'],
+    ['G.SKILL','Enthusiast / High-end','Trident Z5 Royal / Royal Neo DDR5','Premium DDR5 family with high-performance bins and RGB finish.'],
+    ['G.SKILL','Enthusiast / High-end','SO-DIMM DDR4 / DDR5','Laptop memory families. Verify laptop compatibility and supported speed.'],
+    ['ADATA / XPG','Standard / Value','ADATA Premier DDR4 / DDR5','Standard desktop UDIMM and laptop SO-DIMM modules. JEDEC speeds.'],
+    ['ADATA / XPG','Gaming / Performance','XPG HUNTER DDR4 / DDR5','Mainstream gaming and upgrade family, desktop and laptop versions.'],
+    ['ADATA / XPG','Gaming / Performance','XPG GAMMIX D10 / D20 / D30 / D35 DDR4','DDR4 gaming family, common kits around 3000–3600 MT/s.'],
+    ['ADATA / XPG','Gaming / Performance','XPG SPECTRIX D41 / D50 DDR4','DDR4 RGB performance family.'],
+    ['ADATA / XPG','Gaming / Performance','XPG LANCER DDR5 / LANCER RGB','DDR5 gaming family, commonly 5200–6400+ MT/s. XMP or EXPO.'],
+    ['ADATA / XPG','Gaming / Performance','XPG LANCER BLADE DDR5 / RGB','Low-profile DDR5 performance family with several capacities and speed bins.'],
+    ['ADATA / XPG','Gaming / Performance','XPG CASTER DDR5 / RGB','DDR5 performance family with selected higher-speed options.'],
+    ['TEAMGROUP / T-FORCE','Standard / Value','TEAMGROUP ELITE DDR4 / DDR5','Mainstream JEDEC desktop and laptop modules.'],
+    ['TEAMGROUP / T-FORCE','Standard / Value','T-CREATE CLASSIC DDR4 / DDR5','Creator and workstation memory, standard variants.'],
+    ['TEAMGROUP / T-FORCE','Gaming / Performance','T-CREATE EXPERT DDR4 / DDR5','Higher-performance creator family, DDR5 kits include higher-speed options.'],
+    ['TEAMGROUP / T-FORCE','Gaming / Performance','T-FORCE VULCAN Z DDR4','DDR4 gaming family, common 3000–3600 MT/s kits.'],
+    ['TEAMGROUP / T-FORCE','Gaming / Performance','T-FORCE VULCAN DDR5','DDR5 gaming family, standard to performance speeds.'],
+    ['TEAMGROUP / T-FORCE','Gaming / Performance','T-FORCE DELTA RGB DDR4','DDR4 RGB gaming family, common 3200–3600 MT/s kits.'],
+    ['TEAMGROUP / T-FORCE','Gaming / Performance','T-FORCE DELTA RGB DDR5','DDR5 RGB family, common performance kits around 5600–7200+ MT/s.'],
+    ['TEAMGROUP / T-FORCE','Gaming / Performance','T-FORCE ZEUS DDR4','DDR4 gaming and desktop family, 2666/3000/3200 MT/s variants.'],
+    ['TEAMGROUP / T-FORCE','Enthusiast / High-end','T-FORCE XTREEM DDR4','Enthusiast DDR4, selected high-speed kits.'],
+    ['TEAMGROUP / T-FORCE','Enthusiast / High-end','T-FORCE XTREEM DDR5 / ARGB','High-end DDR5 family with selected 7200 MT/s and higher kits.'],
+    ['Patriot / Viper','Standard / Value','Patriot Signature DDR4 / DDR5','Standard desktop and laptop memory, JEDEC modules.'],
+    ['Patriot / Viper','Gaming / Performance','Viper Steel DDR4','Performance DDR4 family, popular 3200–4400 MT/s kits.'],
+    ['Patriot / Viper','Gaming / Performance','Viper Steel RGB DDR4','RGB DDR4 performance family.'],
+    ['Patriot / Viper','Gaming / Performance','Viper Venom DDR5 / RGB','DDR5 gaming family, common 5600–6400+ MT/s options. XMP or EXPO.'],
+    ['Patriot / Viper','Enthusiast / High-end','Viper Xtreme 5 DDR5','Enthusiast DDR5 family, includes 7200 MT/s and faster kits.'],
+    ['Lexar','Gaming / Performance','THOR DDR4','DDR4 gaming family, popular 3200–3600 MT/s kits.'],
+    ['Lexar','Gaming / Performance','THOR DDR5','DDR5 gaming family, commonly 5600–6000+ MT/s.'],
+    ['Lexar','Enthusiast / High-end','ARES DDR5 / ARES RGB','Higher-performance DDR5, selected 6000–8000 MT/s kits and beyond.'],
+    ['GeIL','Gaming / Performance','EVO POTENZA DDR4','DDR4 performance family, selected 3000–3600 MT/s kits.'],
+    ['GeIL','Gaming / Performance','ORION / ORION RGB DDR4','DDR4 gaming and RGB families.'],
+    ['GeIL','Gaming / Performance','EVO V DDR5','DDR5 gaming and performance family, multiple speeds.'],
+    ['GeIL','Gaming / Performance','POLARIS RGB DDR5','DDR5 RGB performance family with selected higher-speed kits.'],
+    ['PNY','Standard / Value','PNY Performance DDR4 / DDR5','Mainstream desktop and laptop modules, JEDEC speeds.'],
+    ['PNY','Gaming / Performance','XLR8 Gaming EPIC-X RGB DDR4','DDR4 gaming RGB family, common 3200–3600 MT/s bins.'],
+    ['PNY','Gaming / Performance','XLR8 Gaming DDR5 / RGB','DDR5 gaming family, mainstream and higher-speed kits.'],
+    ['Silicon Power','Standard / Value','DDR4 / DDR5 UDIMM and SO-DIMM','Standard desktop and laptop memory modules.'],
+    ['Silicon Power','Gaming / Performance','XPOWER Turbine DDR4','DDR4 gaming family, common 3200–3600 MT/s kits.'],
+    ['Silicon Power','Gaming / Performance','XPOWER Zenith DDR4 / DDR5','Gaming and performance family, DDR5 versions include higher-speed options.'],
+    ['Silicon Power','Gaming / Performance','XPOWER Zenith RGB DDR5','RGB DDR5 performance family.'],
+    ['KLEVV','Gaming / Performance','BOLT X / BOLT XR DDR4','DDR4 gaming and performance families, around 3200–3600 MT/s.'],
+    ['KLEVV','Gaming / Performance','CRAS X / CRAS XR DDR4','DDR4 RGB gaming families with selected performance speeds.'],
+    ['KLEVV','Gaming / Performance','CRAS V RGB DDR5','DDR5 RGB gaming family, including 6000/6400 and selected 7200 MT/s kits.'],
+    ['KLEVV','Gaming / Performance','FIT V DDR5','Low-profile DDR5 family.'],
+    ['Apacer','Gaming / Performance','Nox DDR4 / DDR5','Gaming memory family, RGB and non-RGB variants.'],
+    ['Apacer','Gaming / Performance','Panther DDR4','DDR4 gaming family, speed and timings depend on the kit.'],
+    ['Apacer','Gaming / Performance','NOX RGB DDR5','DDR5 RGB performance family.'],
+    ['V-COLOR','Gaming / Performance','Prism Pro DDR4 / DDR5','RGB gaming memory family.'],
+    ['V-COLOR','Gaming / Performance','Manta DDR5','DDR5 gaming and performance family, selected high-speed kits.'],
+    ['V-COLOR','Enthusiast / High-end','XSky DDR5','High-performance DDR5 family.'],
+    ['OLOy','Standard / Value','DDR4 / DDR5 Standard','Mainstream desktop memory modules.'],
+    ['OLOy','Gaming / Performance','WarHawk DDR4 / DDR5','Gaming RGB family.'],
+    ['OLOy','Gaming / Performance','Blade DDR4 / DDR5','Performance and gaming family, low-profile variants in selected ranges.'],
+    ['OLOy','Gaming / Performance','Owl DDR4 / DDR5','Mainstream and gaming memory family.'],
+    ['Transcend','Standard / Value','JetRam DDR4 / DDR5','Mainstream desktop and laptop memory, standard JEDEC modules.'],
+    ['Transcend','Enthusiast / High-end','DDR4 / DDR5 ECC and Registered','Server and workstation modules. Confirm ECC type and server platform.'],
+    ['Samsung','Standard / Value','OEM DDR4 / DDR5','Major DRAM maker and OEM module supplier. Desktop UDIMM, laptop SO-DIMM and server RDIMM.'],
+    ['SK hynix','Standard / Value','OEM DDR4 / DDR5','Major DRAM maker and OEM module supplier. Laptop, desktop and server modules.'],
+    ['Micron','Standard / Value','OEM DDR4 / DDR5','DRAM and module manufacturer, consumer, commercial and server lines.'],
+    ['Crucial (Micron)','Gaming / Performance','Crucial Pro / Pro Overclocking DDR4 / DDR5','Consumer desktop and laptop modules. Micron announced an exit from the Crucial consumer business in December 2025; retail may be remaining stock.']
+  ];
+  function ramCard(x) {
+    var cls = x[1].indexOf('Standard') === 0 ? 'everyday-performance' : (x[1].indexOf('Gaming') === 0 ? 'gaming-performance' : 'flagship-gaming');
+    return '<article class="card"><div class="cardtop"><div><h4>' + esc(x[2]) + '</h4><small>' + esc(x[0]) + '</small></div></div>' +
+      '<span class="pill ' + cls + '">' + esc(x[1]) + '</span><p class="std">' + esc(x[3]) + '</p>' + btns('A' + RAM.indexOf(x), x[0] + ' ' + x[2], x[1] + ' · ' + x[3]) + '</article>';
+  }
+  function renderRam(f) {
+    var list = RAM.filter(function (x) { return f === 'all' || x[1] === f; });
+    document.getElementById('ramCount').textContent = list.length + ' RAM families';
+    var brands = [];
+    list.forEach(function (x) { if (brands.indexOf(x[0]) < 0) brands.push(x[0]); });
+    var html = '';
+    brands.forEach(function (b) {
+      var items = list.filter(function (x) { return x[0] === b; });
+      html += '<section class="group"><h3>' + esc(b) + ' <span class="n">' + items.length + '</span></h3><div class="grid">' + items.map(ramCard).join('') + '</div></section>';
+    });
+    document.getElementById('ramList').innerHTML = html || '<p class="empty">No RAM in this section.</p>';
+  }
+  document.getElementById('ramFilters').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var kids = this.children;
+    for (var i = 0; i < kids.length; i++) kids[i].classList.toggle('on', kids[i] === b);
+    renderRam(b.getAttribute('data-f'));
+  });
+
+  function periphCard(x) {
+    var parts = x[1].split(' — ');
+    var name = parts[0];
+    var specs = parts.slice(1).join(' — ').split(' | ');
+    var brand = name.split(' ')[0];
+    return '<article class="card"><div class="cardtop"><div><h4>' + esc(name) + '</h4><small>' + esc(brand) + '</small></div></div>' +
+      '<ul class="specs">' + specs.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' + btns((PERIPH.mice.indexOf(x) >= 0 ? 'M' + PERIPH.mice.indexOf(x) : 'K' + PERIPH.keyboards.indexOf(x)), name, specs.join(' · ')) + '</article>';
+  }
+  var curPer = 'mice';
+  document.getElementById('periphFilters').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    renderPeripherals(curPer, b.getAttribute('data-f'));
+  });
+  function renderPeripherals(kind, f) {
+    f = f || 'all';
+    curPer = kind;
+    var pb = document.querySelectorAll('#periphFilters button');
+    for (var pi = 0; pi < pb.length; pi++) pb[pi].classList.toggle('on', pb[pi].getAttribute('data-f') === f);
+    var data = (PERIPH[kind] || []).filter(function (x) { return f === 'all' || x[0] === f; });
+    document.getElementById('periphTitle').textContent = kind === 'mice' ? 'Mice' : 'Keyboards';
+    var count = 0, html = '';
+    ['Gaming', 'Office', 'Business / Productivity'].forEach(function (cat) {
+      var items = data.filter(function (x) { return x[0] === cat; });
+      if (!items.length) return;
+      count += items.length;
+      html += '<section class="group"><h3>' + esc(cat) + ' <span class="n">' + items.length + '</span></h3><div class="grid">' + items.map(periphCard).join('') + '</div></section>';
+    });
+    document.getElementById('periphCount').textContent = count + ' models';
+    document.getElementById('periphList').innerHTML = html;
+  }
+
+  var CART = [];
+  try { CART = JSON.parse(localStorage.getItem('etech-cart') || '[]'); } catch (e) { CART = []; }
+  function saveCart() { try { localStorage.setItem('etech-cart', JSON.stringify(CART)); } catch (e) {} }
+  function updateCount() { var c = document.getElementById('cartCount'); if (c) c.textContent = CART.reduce(function (s, x) { return s + (x.qty || 1); }, 0); }
+  updateCount();
+  function btns(key, title, caption) {
+    var d = ' data-key="' + esc(key) + '" data-title="' + esc(title) + '" data-caption="' + esc(caption) + '"';
+    return '<div class="buy"><a class="btn-buy" href="' + esc(waUrl([{ key: key, title: title, caption: caption }])) + '" target="_blank" rel="noopener">Buy now</a><button class="btn-cart"' + d + '>Add to cart</button></div>';
+  }
+  var TYPE = { L: 'laptop', A: 'RAM', M: 'mouse', K: 'keyboard' };
+  function plural(items) {
+    var t = { L: 'Laptops', A: 'RAMs', M: 'Mice', K: 'Keyboards' };
+    var first = items[0].key.charAt(0);
+    var same = items.every(function (i) { return i.key.charAt(0) === first; });
+    return same ? t[first] : 'Products';
+  }
+  function waUrl(items) {
+    var msg;
+    if (items.length === 1) {
+      msg = 'I want to buy this ' + TYPE[items[0].key.charAt(0)] + '\n' + items[0].title + '\n' + items[0].caption + (items[0].qty > 1 ? '\nQuantity: ' + items[0].qty : '');
+    } else {
+      msg = 'I want to buy these ' + plural(items) + '\n\n' + items.map(function (it, i) { return (i + 1) + '. ' + it.title + '\n' + it.caption + (it.qty > 1 ? '\nQuantity: ' + it.qty : ''); }).join('\n\n');
+    }
+    return 'https://wa.me/923212425333?text=' + encodeURIComponent(msg + '\n\n' + (items.length === 1 ? 'What is the price of this one?' : 'What are the prices of these?'));
+  }
+  function openWa(url) {
+    var a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  function addToCart(item) {
+    if (CART.some(function (c) { return c.key === item.key; })) return false;
+    CART.push({ key: item.key, title: item.title, caption: item.caption, qty: 1 });
+    saveCart(); updateCount();
+    return true;
+  }
+  function renderCart() {
+    var list = document.getElementById('cartList');
+    var act = document.getElementById('cartActions');
+    document.getElementById('cartSummary').textContent = CART.length + (CART.length === 1 ? ' item' : ' items');
+    if (!CART.length) { list.innerHTML = '<p class="empty">Your cart is empty.</p>'; act.innerHTML = ''; return; }
+    list.innerHTML = CART.map(function (it) {
+      return '<article class="card"><h4>' + esc(it.title) + '</h4><p class="std">Quantity: ' + (it.qty || 1) + '</p><div class="buy"><button class="btn-buy" data-key="' + esc(it.key) + '" data-title="' + esc(it.title) + '" data-caption="' + esc(it.caption) + '">Buy now</button><button class="btn-plus" data-key="' + esc(it.key) + '">+1</button><button class="btn-remove" data-key="' + esc(it.key) + '">Remove</button></div></article>';
+    }).join('');
+    act.innerHTML = '<a class="btn-buy wide" href="' + esc(waUrl(CART)) + '" target="_blank" rel="noopener">Buy all on WhatsApp</a>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    var item = { key: t.getAttribute('data-key'), title: t.getAttribute('data-title'), caption: t.getAttribute('data-caption'), qty: ((CART.filter(function (c) { return c.key === t.getAttribute('data-key'); })[0] || { qty: 1 }).qty || 1) };
+    if (t.id === 'buyAll') { window.open(waUrl(CART), '_blank', 'noopener'); return; }
+    if (t.classList.contains('btn-plus')) {
+      CART.forEach(function (c) { if (c.key === item.key) c.qty = (c.qty || 1) + 1; });
+      saveCart(); updateCount(); renderCart(); return;
+    }
+    if (t.classList.contains('btn-remove')) {
+      CART = CART.filter(function (c) { return c.key !== item.key; });
+      saveCart(); updateCount(); renderCart(); return;
+    }
+    if (t.classList.contains('btn-buy')) { openWa(waUrl([item])); return; }
+    if (t.classList.contains('btn-cart')) {
+      var ok = addToCart(item);
+      t.textContent = ok ? 'Added' : 'In cart';
+
+    }
+  });
+
+  function route() {
+    var h = (location.hash || '').replace('#', '');
+    var r = parse(h);
+    var home = document.getElementById('view-home');
+    var lap = document.getElementById('view-laptops');
+    var cartv = document.getElementById('view-cart');
+    cartv.classList.remove('show');
+    var ramv = document.getElementById('view-ram');
+    ramv.classList.remove('show');
+    var per = document.getElementById('view-peripherals');
+    per.classList.remove('show');
+    if (r.view === 'cart') {
+      cartv.classList.add('show');
+      home.classList.remove('show');
+      lap.classList.remove('show');
+      document.getElementById('view-ram').classList.remove('show');
+      document.getElementById('view-peripherals').classList.remove('show');
+      renderCart();
+    } else if (r.view === 'ram') {
+      ramv.classList.add('show');
+      home.classList.remove('show');
+      lap.classList.remove('show');
+      renderRam('all');
+    } else if (r.view === 'peripherals') {
+      per.classList.add('show');
+      home.classList.remove('show');
+      lap.classList.remove('show');
+      renderPeripherals(r.kind, 'all');
+    } else if (r.view === 'home') {
+      home.classList.add('show');
+      lap.classList.remove('show');
+    } else {
+      lap.classList.add('show');
+      home.classList.remove('show');
+      renderLaptops(r);
+    }
+    var links = document.querySelectorAll('[data-link]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].classList.toggle('on', links[i].getAttribute('data-link') === (h || 'home'));
+    }
+    document.getElementById('drawer').classList.remove('open');
+    window.scrollTo(0, 0);
+  }
+
+  var drawer = document.getElementById('drawer');
+  document.getElementById('menuBtn').addEventListener('click', function () { drawer.classList.add('open'); });
+  drawer.addEventListener('click', function (e) { if (e.target === drawer) drawer.classList.remove('open'); });
+  window.addEventListener('hashchange', route);
+  route();
+
+  // highlights slideshow
+  var box = document.getElementById('promo');
+  var track = document.getElementById('promoTrack');
+  var dots = document.getElementById('promoDots');
+  if (box && track && dots) {
+    var n = track.children.length, idx = 0, startX = null, timer = null;
+    for (var k = 0; k < n; k++) {
+      var b = document.createElement('button');
+      b.setAttribute('aria-label', 'Show slide ' + (k + 1));
+      b.addEventListener('click', (function (j) { return function () { goTo(j); restart(); }; })(k));
+      dots.appendChild(b);
+    }
+    function goTo(k2) {
+      idx = (k2 + n) % n;
+      track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+      var vids = track.querySelectorAll('video');
+      for (var v = 0; v < vids.length; v++) vids[v].pause();
+      var curVid = track.children[idx] && track.children[idx].querySelector('video');
+      if (curVid) curVid.play().catch(function () {});
+      for (var j = 0; j < dots.children.length; j++) dots.children[j].classList.toggle('on', j === idx);
+    }
+    function restart() {
+      clearInterval(timer);
+      timer = null;
+    }
+    box.addEventListener('pointerdown', function (e) { startX = e.clientX; clearInterval(timer); });
+    box.addEventListener('pointerup', function (e) {
+      if (startX !== null) {
+        var dx = e.clientX - startX;
+        if (Math.abs(dx) > 40) goTo(dx < 0 ? idx + 1 : idx - 1);
+      }
+      startX = null;
+      restart();
+    });
+    box.addEventListener('pointerleave', function () { startX = null; restart(); });
+    goTo(0);
+    restart();
+  }
+})();
+</script>
+</body>
+</html>
